@@ -12,7 +12,7 @@ function Login() {
   function loginUser(e) {
     e.preventDefault();
     signInWithEmailAndPassword(auth, email, password)
-      .then((userCredential) => {
+      .then(() => {
         // After logged in, go to the picks page
         navigate("/picks");
       })
