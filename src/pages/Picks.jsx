@@ -19,7 +19,6 @@ function Picks() {
         navigate("/login");
       }
     });
-    // Stop listening when this page disappears from the screen
     return unsubscribe;
   }, []);
 
