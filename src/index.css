@@ -64,6 +64,21 @@ nav button {
   border: 1px solid #1a4fa0;
 }
 
+/* ------ Weekly picks header ------ */
+.picks-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.week-select {
+  padding: 0.5rem;
+  border: 1px solid gray;
+  border-radius: 0.4rem;
+  background: white;
+  font-size: 1rem;
+}
+
 /* ------ Game cards ------ */
 .game-card {
   background: white;

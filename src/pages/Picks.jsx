@@ -10,7 +10,9 @@ function Picks() {
   const [user, setUser] = useState(null);
   const [myPicks, setMyPicks] = useState([]);
   const [games, setGames] = useState([]);
+  const [selectedWeek, setSelectedWeek] = useState(14);
   const navigate = useNavigate();
+  const weeks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
 
   // Check if user is logged in
   useEffect(() => {
@@ -27,10 +29,10 @@ function Picks() {
     return unsubscribe;
   }, []);
 
-  // Fetch Week 13 NFL games from the API
+  // Fetch games for the selected week from the API
   useEffect(() => {
     fetch(
-      "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=13"
+      `https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=${selectedWeek}`
     )
       .then((response) => response.json())
       .then((data) => {
@@ -79,7 +81,7 @@ function Picks() {
         setGames(fetchedGames);
       })
       .catch((error) => console.error(error));
-  }, []);
+  }, [selectedWeek]);
 
   // Load user's saved picks from Firestore
   useEffect(() => {
@@ -147,16 +149,28 @@ function Picks() {
   return (
     <div>
       <h1>Weekly Picks</h1>
-      {user && <p>Welcome, {user.displayName}!</p>}
+
+      {/* Welcome and week selector */}
+      <div className="picks-header">
+        {user && <p>Welcome, {user.displayName}!</p>}
+
+        <select className="week-select" value={selectedWeek} onChange={(e) => setSelectedWeek(Number(e.target.value))}>
+          {weeks.map((week) => (
+            <option key={week} value={week}>
+              Week {week}
+            </option>
+          ))}
+        </select>
+      </div>
+      
       {games.map((game) => (
-  
-  <GameCard
-    key={game.id}
-    game={game}
-    selectedSide={getSelectedSide(game.id)}
-    onPick={choosePick}
-  />
-))}
+      <GameCard
+        key={game.id}
+        game={game}
+        selectedSide={getSelectedSide(game.id)}
+        onPick={choosePick}
+      />
+    ))}
     </div>
   );
 }
