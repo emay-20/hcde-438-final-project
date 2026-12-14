@@ -4,6 +4,7 @@ import Signup from "./pages/Signup";
 import Login from "./pages/Login";
 import Picks from "./pages/Picks";
 import Pool from "./pages/Pool";
+import "./index.css";
 
 function App() {
   return (

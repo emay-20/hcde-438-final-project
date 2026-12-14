@@ -31,7 +31,8 @@ function Signup() {
 
   return (
     <div>
-      <h1>Sign up</h1>
+      <h1>Family Pick'ems</h1>
+      <p className="subtitle">Create an account to join the pool</p>
       <form>
         <label htmlFor="name">Name: </label>
         <input value={name} type="text" id="name" name="name"

@@ -24,7 +24,8 @@ function Login() {
 
   return (
     <div>
-      <h1>Log in</h1>
+      <h1>Family Pick'ems</h1>
+      <p className="subtitle">Log in to make your picks</p>
       <form>
         <label htmlFor="email">Email: </label>
         <input value={email} type="email" id="email" name="email"

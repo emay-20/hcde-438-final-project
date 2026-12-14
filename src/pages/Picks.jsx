@@ -1,10 +1,15 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "../firebase";
+import { auth, db } from "../firebase";
+import GameCard from "../components/GameCard";
+import { doc, setDoc, getDocs, collection, query, where } from "firebase/firestore";
+
 
 function Picks() {
   const [user, setUser] = useState(null);
+  const [myPicks, setMyPicks] = useState([]);
+  const [games, setGames] = useState([]);
   const navigate = useNavigate();
 
   // Check if user is logged in
@@ -22,10 +27,136 @@ function Picks() {
     return unsubscribe;
   }, []);
 
+  // Fetch Week 13 NFL games from the API
+  useEffect(() => {
+    fetch(
+      "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=13"
+    )
+      .then((response) => response.json())
+      .then((data) => {
+        // Convert ESPN data into our game format
+        const fetchedGames = data.events.map((event) => {
+          const competition = event.competitions[0];
+  
+          // Find the home and away teams
+          const home = competition.competitors.find(
+            (team) => team.homeAway === "home"
+          );
+  
+          const away = competition.competitors.find(
+            (team) => team.homeAway === "away"
+          );
+  
+          // Get the point spreads
+          const spread = competition.odds?.[0]?.pointSpread;
+  
+          return {
+            id: event.id,
+            week:event.week.number,
+            kickoff: event.date,
+            completed: event.status.type.completed,
+            status: event.status.type.state,
+            
+            // Away team information
+            away: {
+              name: away.team.name,
+              logo: away.team.logo,
+              score: Number(away.score),
+              spread: spread?.away?.close?.line ?? null,
+            },
+
+            // Home team information
+            home: {
+              name: home.team.name,
+              logo: home.team.logo,
+              score: Number(home.score),
+              spread: spread?.home?.close?.line ?? null,
+            },
+          };
+        });
+  
+        // Store the retrieved games
+        setGames(fetchedGames);
+      })
+      .catch((error) => console.error(error));
+  }, []);
+
+  // Load user's saved picks from Firestore
+  useEffect(() => {
+    async function getPicksFromDb() {
+      try {
+        // Retrieve picks belonging to logged-in user
+        const q = query(collection(db, "picks"), where("userId", "==", user.uid));
+        const querySnapshot = await getDocs(q);
+
+        // Convert Firestore docs into array of picks
+        const fetchedPicks = querySnapshot.docs.map((pick) => ({ ...pick.data(), id: pick.id }));
+
+        setMyPicks(fetchedPicks);
+      } catch (e) {
+        console.error("Error fetching picks: ", e);
+      }
+    }
+
+    // Retrieve picks if user is logged in
+    if (user) {
+      getPicksFromDb();
+    }
+  }, [user]);
+
+  // Save a pick when the user clicks a team's spread button
+  async function choosePick(game, side) {
+    if (user) {
+      // Create a unique ID so each user has only one pick per game
+      const pickId = user.uid + "_" + game.id;
+
+      // Get the spread of the selected team (home or away)
+      const selectedSpread = game[side].spread;
+
+      try {
+        await setDoc(doc(db, "picks", pickId), {
+          userId: user.uid,
+          userName: user.displayName,
+          gameId: game.id,
+          week: game.week,
+          side: side,
+          spread: Number(selectedSpread),
+        });
+
+        // Remove any old pick for this game, then add the new one
+        const otherPicks = myPicks.filter((pick) => pick.gameId !== game.id);
+        // Add new pick to the user's existing picks
+        const newPicks = otherPicks.concat([{ id: pickId, gameId: game.id, side: side, spread: Number(selectedSpread) }]);
+        
+        // Update the state to reflect the user's selection
+        setMyPicks(newPicks);
+      } catch (e) {
+        console.error("Error saving picks: ", e);
+      }
+    }
+  }
+
+  function getSelectedSide(gameId) {
+    const pick = myPicks.find((p) => p.gameId === gameId);
+    if (pick) {
+      return pick.side;
+    }
+    return undefined;
+  }
+
   return (
     <div>
       <h1>Weekly Picks</h1>
       {user && <p>Welcome, {user.displayName}!</p>}
+      {games.map((game) => (
+  
+  <GameCard
+    key={game.id}
+    game={game}
+    selectedSide={getSelectedSide(game.id)}
+    onPick={choosePick}
+  />
+))}
     </div>
   );
 }
