@@ -187,17 +187,30 @@ function Picks() {
   }
 
   // // Determine if a user's pick was correct
-  // function getPickResult(game) {
-  //   // Find the user's pick for the game
-  //   const pick = myPicks.find((p) => p.gameId === game.id);
+  function getPickResult(game) {
+    // Find the user's pick for the game
+    const pick = myPicks.find((p) => p.gameId === game.id);
 
-  //   // Only calculate results if a pick exists and the game is completed
-  //   if (!pick || !game.completed) {
-  //     return undefined;
-  //   }
+    // Only calculate results if a pick exists and the game is completed
+    if (!pick || !game.completed) {
+      return undefined;
+    }
 
-  //   // Calculate the score after applying point spread
-  // }
+    // Calculate the score after applying the point spread
+    const selectedScore = game[pick.side].score + Number(pick.spread);
+
+    // Get the opposing team's score
+    const opponentScore = pick.side === "home" ? game.away.score : game.home.score;
+
+    // Determine the result of the pick
+    if (selectedScore > opponentScore) {
+      return "correct";
+    } else if (selectedScore < opponentScore) {
+      return "incorrect";
+    } else {
+      return "push";
+    }
+  }
 
   return (
     <div>
@@ -221,6 +234,7 @@ function Picks() {
         key={game.id}
         game={game}
         selectedSide={getSelectedSide(game.id)}
+        pickResult={getPickResult(game)}
         onPick={choosePick}
       />
     ))}

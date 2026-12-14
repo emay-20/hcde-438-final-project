@@ -1,5 +1,5 @@
 // Shows one NFL matchup
-function GameCard({ game, selectedSide, onPick }) {
+function GameCard({ game, selectedSide, pickResult, onPick }) {
   return (
     <div className="game-card">
       <p>
@@ -14,7 +14,7 @@ function GameCard({ game, selectedSide, onPick }) {
           {game.status === "pre" ? "-" : game.away.score}
         </span>
         <button
-          className={`pick-button ${selectedSide === "away" ? "selected" : ""}`}
+          className={`pick-button ${selectedSide === "away" ? pickResult || "selected" : ""}`}
           onClick={() => onPick(game, "away")}
           disabled={game.away.spread === null}
         >
@@ -30,7 +30,7 @@ function GameCard({ game, selectedSide, onPick }) {
           {game.status === "pre" ? "-" : game.home.score}
         </span>
         <button
-          className={`pick-button ${selectedSide === "home" ? "selected" : ""}`}
+          className={`pick-button ${selectedSide === "home" ? pickResult || "selected" : ""}`}
           onClick={() => onPick(game, "home")}
           disabled={game.home.spread === null}
         >

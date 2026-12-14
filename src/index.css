@@ -114,6 +114,7 @@ nav button {
   font-weight: bold;
 }
 
+/* ------ Pick buttons ------ */
 .pick-button {
   background: white;
   color: #1a4fa0;
@@ -122,5 +123,23 @@ nav button {
 
 .pick-button.selected {
   background: #1a4fa0;
+  color: white;
+}
+
+.pick-button.correct {
+  background: green;
+  border-color: green;
+  color: white;
+}
+
+.pick-button.incorrect {
+  background: red;
+  border-color: red;
+  color: white;
+}
+
+.pick-button.push {
+  background: gray;
+  border-color: gray;
   color: white;
 }
