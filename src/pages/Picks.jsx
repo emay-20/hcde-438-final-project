@@ -29,13 +29,50 @@ function Picks() {
     return unsubscribe;
   }, []);
 
+
+  async function saveAndLoadSpreads(fetchedGames, week) {
+    // Retrieve saved spreads for the selected week
+    const q = query(collection(db, "games"), where("week", "==", week));
+    const querySnapshot = await getDocs(q);
+    const savedGames = querySnapshot.docs.map((game) => ({
+      ...game.data(),
+      id: game.id,
+    }));
+
+    for (const game of fetchedGames) {
+      // Save spread before the game starts
+      if (
+        game.status === "pre" &&
+        game.home.spread !== null &&
+        game.away.spread !== null
+      ) {
+        await setDoc(doc(db, "games", game.id), {
+          week: game.week,
+          homeSpread: game.home.spread,
+          awaySpread: game.away.spread,
+        });
+      } else {
+        // Find previously saved spread for the game
+        const savedGame = savedGames.find((g) => g.id === game.id);
+
+        // Use the saved spreads if they exist
+        if (savedGame) {
+          game.home.spread = savedGame.homeSpread;
+          game.away.spread = savedGame.awaySpread;
+        }
+      }
+    }
+
+    return fetchedGames;
+  }
+
   // Fetch games for the selected week from the API
   useEffect(() => {
     fetch(
       `https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=${selectedWeek}`
     )
       .then((response) => response.json())
-      .then((data) => {
+      .then(async (data) => {
         // Convert ESPN data into our game format
         const fetchedGames = data.events.map((event) => {
           const competition = event.competitions[0];
@@ -77,8 +114,11 @@ function Picks() {
           };
         });
   
-        // Store the retrieved games
-        setGames(fetchedGames);
+        // Save and retrieve point spreads from Firestore
+        const updatedGames = await saveAndLoadSpreads(fetchedGames, selectedWeek);
+
+         // Store the retrieved games
+        setGames(updatedGames);
       })
       .catch((error) => console.error(error));
   }, [selectedWeek]);
@@ -145,6 +185,19 @@ function Picks() {
     }
     return undefined;
   }
+
+  // // Determine if a user's pick was correct
+  // function getPickResult(game) {
+  //   // Find the user's pick for the game
+  //   const pick = myPicks.find((p) => p.gameId === game.id);
+
+  //   // Only calculate results if a pick exists and the game is completed
+  //   if (!pick || !game.completed) {
+  //     return undefined;
+  //   }
+
+  //   // Calculate the score after applying point spread
+  // }
 
   return (
     <div>
