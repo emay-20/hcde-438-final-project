@@ -143,3 +143,23 @@ nav button {
   border-color: gray;
   color: white;
 }
+
+/* ------ Pool Leaderboard ------ */
+.leaderboard {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+  margin-bottom: 2rem;
+}
+
+.leaderboard th {
+  background-color: #1a4fa0;
+  color: white;
+  padding: 0.75rem;
+}
+
+.leaderboard td {
+  padding: 0.75rem;
+  text-align: center;
+  border-bottom: 1px solid lightgray;
+}

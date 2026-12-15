@@ -4,7 +4,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../firebase";
 import GameCard from "../components/GameCard";
 import { doc, setDoc, getDocs, collection, query, where } from "firebase/firestore";
-
+import { fetchGames, getPickResult } from "../helper";
 
 function Picks() {
   const [user, setUser] = useState(null);
@@ -28,7 +28,6 @@ function Picks() {
     });
     return unsubscribe;
   }, []);
-
 
   async function saveAndLoadSpreads(fetchedGames, week) {
     // Retrieve saved spreads for the selected week
@@ -68,60 +67,24 @@ function Picks() {
 
   // Fetch games for the selected week from the API
   useEffect(() => {
-    fetch(
-      `https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=${selectedWeek}`
-    )
-      .then((response) => response.json())
-      .then(async (data) => {
-        // Convert ESPN data into our game format
-        const fetchedGames = data.events.map((event) => {
-          const competition = event.competitions[0];
-  
-          // Find the home and away teams
-          const home = competition.competitors.find(
-            (team) => team.homeAway === "home"
-          );
-  
-          const away = competition.competitors.find(
-            (team) => team.homeAway === "away"
-          );
-  
-          // Get the point spreads
-          const spread = competition.odds?.[0]?.pointSpread;
-  
-          return {
-            id: event.id,
-            week:event.week.number,
-            kickoff: event.date,
-            completed: event.status.type.completed,
-            status: event.status.type.state,
-            
-            // Away team information
-            away: {
-              name: away.team.name,
-              logo: away.team.logo,
-              score: Number(away.score),
-              spread: spread?.away?.close?.line ?? null,
-            },
+    async function getWeeklyGames() {
+      try {
+        const fetchedGames = await fetchGames(selectedWeek);
 
-            // Home team information
-            home: {
-              name: home.team.name,
-              logo: home.team.logo,
-              score: Number(home.score),
-              spread: spread?.home?.close?.line ?? null,
-            },
-          };
-        });
-  
         // Save and retrieve point spreads from Firestore
         const updatedGames = await saveAndLoadSpreads(fetchedGames, selectedWeek);
 
-         // Store the retrieved games
+        // Store the retrieved games
         setGames(updatedGames);
-      })
-      .catch((error) => console.error(error));
-  }, [selectedWeek]);
+      } catch (e) {
+        console.error("Error fetching games: ", e);
+      }
+    }
+
+    if (user) {
+      getWeeklyGames();
+    }
+  }, [selectedWeek, user]);
 
   // Load user's saved picks from Firestore
   useEffect(() => {
@@ -167,48 +130,15 @@ function Picks() {
 
         // Remove any old pick for this game, then add the new one
         const otherPicks = myPicks.filter((pick) => pick.gameId !== game.id);
+
         // Add new pick to the user's existing picks
         const newPicks = otherPicks.concat([{ id: pickId, gameId: game.id, side: side, spread: Number(selectedSpread) }]);
-        
+
         // Update the state to reflect the user's selection
         setMyPicks(newPicks);
       } catch (e) {
         console.error("Error saving picks: ", e);
       }
-    }
-  }
-
-  function getSelectedSide(gameId) {
-    const pick = myPicks.find((p) => p.gameId === gameId);
-    if (pick) {
-      return pick.side;
-    }
-    return undefined;
-  }
-
-  // // Determine if a user's pick was correct
-  function getPickResult(game) {
-    // Find the user's pick for the game
-    const pick = myPicks.find((p) => p.gameId === game.id);
-
-    // Only calculate results if a pick exists and the game is completed
-    if (!pick || !game.completed) {
-      return undefined;
-    }
-
-    // Calculate the score after applying the point spread
-    const selectedScore = game[pick.side].score + Number(pick.spread);
-
-    // Get the opposing team's score
-    const opponentScore = pick.side === "home" ? game.away.score : game.home.score;
-
-    // Determine the result of the pick
-    if (selectedScore > opponentScore) {
-      return "correct";
-    } else if (selectedScore < opponentScore) {
-      return "incorrect";
-    } else {
-      return "push";
     }
   }
 
@@ -228,18 +158,22 @@ function Picks() {
           ))}
         </select>
       </div>
-      
-      {games.map((game) => (
-      <GameCard
-        key={game.id}
-        game={game}
-        selectedSide={getSelectedSide(game.id)}
-        pickResult={getPickResult(game)}
-        onPick={choosePick}
-      />
-    ))}
+
+      {games.map((game) => {
+        const pick = myPicks.find((p) => p.gameId === game.id);
+
+        return (
+          <GameCard
+            key={game.id}
+            game={game}
+            selectedSide={pick?.side}
+            pickResult={getPickResult(game, pick)}
+            onPick={choosePick}
+          />
+        );
+      })}
     </div>
   );
 }
-  
+
 export default Picks;
