@@ -4,13 +4,15 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../firebase";
 import GameCard from "../components/GameCard";
 import { doc, setDoc, getDocs, collection, query, where } from "firebase/firestore";
-import { fetchGames, getPickResult } from "../helper";
+import { fetchGames, getPickResult, hasGameStarted } from "../helper";
+import { useKickoffClock } from "../useKickoffClock";
 
 function Picks() {
   const [user, setUser] = useState(null);
   const [myPicks, setMyPicks] = useState([]);
   const [games, setGames] = useState([]);
   const [selectedWeek, setSelectedWeek] = useState(14);
+  const now = useKickoffClock();
   const navigate = useNavigate();
   const weeks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
 
@@ -111,7 +113,8 @@ function Picks() {
 
   // Save a pick when the user clicks a team's spread button
   async function choosePick(game, side) {
-    if (user) {
+    // Recheck the current time in case kickoff occurred between renders.
+    if (user && !hasGameStarted(game, Date.now())) {
       // Create a unique ID so each user has only one pick per game
       const pickId = user.uid + "_" + game.id;
 
@@ -168,6 +171,7 @@ function Picks() {
             game={game}
             selectedSide={pick?.side}
             pickResult={getPickResult(game, pick)}
+            locked={hasGameStarted(game, now)}
             onPick={choosePick}
           />
         );

@@ -163,3 +163,70 @@ nav button {
   text-align: center;
   border-bottom: 1px solid lightgray;
 }
+
+/* ------ Pool Weekly Picks ------ */
+.weekly-picks-scroll {
+  overflow-x: auto;
+  margin-bottom: 2rem;
+}
+
+.weekly-picks-table {
+  min-width: 100%;
+  border-spacing: 0;
+  background-color: white;
+}
+
+.weekly-picks-table th,
+.weekly-picks-table td {
+  padding: 0.5rem;
+  text-align: center;
+  border-bottom: 1px solid lightgray;
+}
+
+.weekly-picks-table thead th {
+  background-color: #1a4fa0;
+  color: white;
+}
+
+.weekly-picks-table .weekly-picks-name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 5rem;
+  max-width: 8rem;
+  overflow-wrap: anywhere;
+  text-align: left;
+  border-right: 1px solid lightgray;
+}
+
+.weekly-picks-table tbody .weekly-picks-name {
+  background-color: white;
+}
+
+.weekly-picks-matchup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.weekly-picks-matchup .team-logo {
+  width: 2rem;
+}
+
+.weekly-picks-lock {
+  font-size: 0.85rem;
+  filter: grayscale(1);
+}
+
+.weekly-picks-table .correct {
+  background-color: #d1fae5;
+}
+
+.weekly-picks-table .incorrect {
+  background-color: #fee2e2;
+}
+
+.weekly-picks-table .push {
+  background-color: #e5e7eb;
+}

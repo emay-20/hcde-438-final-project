@@ -48,6 +48,12 @@ export async function fetchGames(week) {
   return fetchedGames;
 }
 
+// Use the kickoff time even if the loaded ESPN status still says pregame.
+export function hasGameStarted(game, now) {
+  return game.completed || game.status === "in" || game.status === "post" ||
+    now >= Date.parse(game.kickoff);
+}
+
 // Determine whether a user's pick was correct
 export function getPickResult(game, pick) {
   // Only calculate results if the pick and completed game exist
