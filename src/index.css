@@ -230,3 +230,11 @@ nav button {
 .weekly-picks-table .push {
   background-color: #e5e7eb;
 }
+
+@media (max-width: 480px) {
+  .leaderboard th,
+  .leaderboard td {
+    padding: 0.5rem 0.25rem;
+    font-size: 0.85rem;
+  }
+}
