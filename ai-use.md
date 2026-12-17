@@ -350,6 +350,34 @@ If the user selected the team, the button will receive the corresponding result 
 
 This allows you to keep your existing buttons and simply change their appearance based on the user's selection and the result of the game. React will apply the appropriate styling whenever the component renders with updated game data.
 
+#### Agentic coding extension (prompts)
+
+#### Prompt 1
+I want to extend my existing NFL pick'em website by adding a horizontally scrollable table that allows users' to see everyone else's picks to my Pool page.
+
+Place the table between the Weekly Leaderboard and All-Time Leaderboard.
+
+It should:
+- Have a row for each player and a column for each game in the selected week
+- Display both teams' logos in each matchup's column header
+- Display the selected team's logo and point spread for each player's pick
+- Use green for correct picks, red for incorrect picks, gray for pushes
+- Display a dash if a player hasn't made a pick
+- Keep the player name column visible when scrolling horizontally
+
+#### Prompt 2
+I want to now lock users' picks after kickoff and hide their picks in the table until kickoff
+
+On the Picks page:
+- Allow users to make and change their picks before a game starts
+- Prevent users from saving or changing picks after kickoff
+
+On the Pool page:
+- Hide other users' picks for games that have not started
+- Display a small gray lock icon instead when games have not started
+- Allow users to always see their own picks
+- Reveal everyone's picks once the corresponding game starts
+
 
 ### 2. Modifications I made to the AI output
 
@@ -380,3 +408,7 @@ This allows you to keep your existing buttons and simply change their appearance
 - AI output: `Picks.jsx`, `GameCard.jsx`, and `index.css` (Transcript 7)
   - What I changed: I incorporated the suggested conditional CSS classes into my existing buttons and passed the result from my getPickResult() function into my GameCard component. I used the suggested CSS styling code without making any changes.
   - How I tested it: I made sample picks for completed games and checked whether the buttons displayed the correct colors based on the final scores and point spreads. I also checked that the buttons stayed blue for games that weren't finished yet.
+
+- AI output: (Agentic coding extension) (Prompt 1 and 2)
+- What I changed: I did not need to change or re-prompt the AI output
+ - How I tested it: I went back to past weeks to make sure I couldn't change my pick after a game was already finished, and made sure I couldn't see other users' picks in the table before games have started.
